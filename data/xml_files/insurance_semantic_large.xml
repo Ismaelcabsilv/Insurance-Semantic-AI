@@ -1,0 +1,861 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<insurance_semantic_document>
+    <document_header>
+        <document_id>INS-SEM-2026-0001</document_id>
+        <document_type>insurance_business_rule_analysis</document_type>
+        <document_subtype>quote_policy_claim_inspection</document_subtype>
+        <version>1.0</version>
+        <language>es</language>
+        <country>DO</country>
+        <currency>DOP</currency>
+        <source_system>legacy_insurance_core</source_system>
+        <extraction_date>2026-03-12T10:30:00Z</extraction_date>
+        <analysis_scope>xml_forms_program_units_plsql_business_rules</analysis_scope>
+    </document_header>
+
+    <business_context>
+        <industry>insurance</industry>
+        <line_of_business>auto_insurance</line_of_business>
+        <primary_process>quotation_to_policy_issuance</primary_process>
+        <secondary_process>claim_registration_and_inspection</secondary_process>
+        <main_actor>insurance_analyst</main_actor>
+        <related_actor>underwriter</related_actor>
+        <related_actor_2>claims_officer</related_actor_2>
+        <business_goal>
+            Identificar automaticamente el tipo de documento, la regla de negocio
+            aplicable, la unidad de programa relacionada, la forma utilizada y el
+            codigo referenciado para soportar busqueda semantica y asistencia por IA.
+        </business_goal>
+        <expected_ai_capabilities>
+            <capability>detectar_tipo_documento</capability>
+            <capability>interpretar_contexto_de_negocio</capability>
+            <capability>analizar_texto_y_codigo</capability>
+            <capability>construir_representacion_semantica_de_reglas</capability>
+            <capability>vincular_xml_con_program_unit_y_forms</capability>
+            <capability>indexar_en_base_de_embeddings</capability>
+        </expected_ai_capabilities>
+    </business_context>
+
+    <source_xml_payload>
+        <xml_name>insurance_transaction_request.xml</xml_name>
+        <xml_origin>core_batch_interface</xml_origin>
+        <xml_purpose>registrar_cotizacion_y_evaluar_condiciones_de_emision</xml_purpose>
+        <xml_text><![CDATA[
+<insurance_transaction>
+    <transaction_type>quotation</transaction_type>
+    <customer>
+        <customer_id>CUS-1001</customer_id>
+        <full_name>Juan Perez</full_name>
+        <document_number>00100000001</document_number>
+        <segment>individual</segment>
+        <age>34</age>
+        <marital_status>single</marital_status>
+    </customer>
+    <vehicle>
+        <vehicle_id>VH-9001</vehicle_id>
+        <type>sedan</type>
+        <brand>Toyota</brand>
+        <model>Corolla</model>
+        <year>2022</year>
+        <declared_value>1250000</declared_value>
+        <use_type>private</use_type>
+    </vehicle>
+    <coverage_request>
+        <coverage_type>full</coverage_type>
+        <deductible>15000</deductible>
+        <road_assistance>true</road_assistance>
+        <glass_protection>true</glass_protection>
+    </coverage_request>
+    <inspection>
+        <inspection_required>true</inspection_required>
+        <inspection_type>pre_issuance</inspection_type>
+        <preferred_date>2026-03-20</preferred_date>
+    </inspection>
+</insurance_transaction>
+        ]]></xml_text>
+    </source_xml_payload>
+
+    <semantic_targets>
+        <target>xml</target>
+        <target>program_unit</target>
+        <target>conditional_structure</target>
+        <target>param_in</target>
+        <target>param_out</target>
+        <target>unit_name</target>
+        <target>form_name</target>
+        <target>form_text</target>
+        <target>business_context</target>
+        <target>code_text</target>
+        <target>rule_semantic_representation</target>
+        <target>embedding_payload</target>
+        <target>referenced_code_full</target>
+        <target>similarity_tag</target>
+    </semantic_targets>
+
+    <forms_repository>
+        <form>
+            <form_id>FRM-QUOTE-001</form_id>
+            <form_name>QUOTE_ENTRY_FORM</form_name>
+            <form_title>Registro de Cotizacion de Auto</form_title>
+            <form_module>quotation_module</form_module>
+            <form_text><![CDATA[
+Pantalla para registrar una cotizacion de seguro de auto.
+Campos principales:
+- Tipo de transaccion
+- Cliente
+- Vehiculo
+- Cobertura solicitada
+- Prima estimada
+- Estado de evaluacion
+- Requiere inspeccion
+- Observaciones del analista
+
+Botones:
+- Calcular prima
+- Validar reglas
+- Guardar cotizacion
+- Enviar a suscripcion
+            ]]></form_text>
+            <form_business_usage>
+                Formulario utilizado por el analista para capturar una solicitud de cotizacion
+                y disparar las validaciones iniciales de riesgo y prima.
+            </form_business_usage>
+        </form>
+
+        <form>
+            <form_id>FRM-POLICY-002</form_id>
+            <form_name>POLICY_ISSUE_FORM</form_name>
+            <form_title>Emision de Poliza</form_title>
+            <form_module>policy_module</form_module>
+            <form_text><![CDATA[
+Pantalla para emitir una poliza a partir de una cotizacion aprobada.
+Campos principales:
+- Numero de cotizacion
+- Numero de poliza
+- Vigencia
+- Coberturas
+- Prima final
+- Estado de emision
+- Usuario emisor
+- Condiciones especiales
+            ]]></form_text>
+            <form_business_usage>
+                Formulario utilizado por el suscriptor para convertir una cotizacion aprobada
+                en una poliza formal.
+            </form_business_usage>
+        </form>
+
+        <form>
+            <form_id>FRM-CLAIM-003</form_id>
+            <form_name>CLAIM_ENTRY_FORM</form_name>
+            <form_title>Registro de Reclamo</form_title>
+            <form_module>claim_module</form_module>
+            <form_text><![CDATA[
+Pantalla para registrar un reclamo asociado a una poliza vigente.
+Campos principales:
+- Numero de poliza
+- Numero de reclamo
+- Fecha del incidente
+- Tipo de incidente
+- Monto estimado del dano
+- Taller sugerido
+- Estado del reclamo
+- Ajustador asignado
+            ]]></form_text>
+            <form_business_usage>
+                Formulario usado por el oficial de reclamaciones para registrar siniestros
+                y coordinar evaluaciones.
+            </form_business_usage>
+        </form>
+    </forms_repository>
+
+    <program_units>
+        <program_unit>
+            <unit_id>PU-001</unit_id>
+            <unit_name>PKG_QUOTE_ENGINE.CREATE_QUOTE</unit_name>
+            <unit_type>procedure</unit_type>
+            <module>quotation_engine</module>
+            <status>active</status>
+            <related_form>QUOTE_ENTRY_FORM</related_form>
+            <business_purpose>crear_cotizacion_de_seguro</business_purpose>
+
+            <parameters>
+                <param>
+                    <param_name>p_customer_id</param_name>
+                    <param_mode>IN</param_mode>
+                    <param_type>VARCHAR2</param_type>
+                    <param_business_meaning>identificador_del_cliente</param_business_meaning>
+                </param>
+                <param>
+                    <param_name>p_vehicle_value</param_name>
+                    <param_mode>IN</param_mode>
+                    <param_type>NUMBER</param_type>
+                    <param_business_meaning>valor_declarado_del_vehiculo</param_business_meaning>
+                </param>
+                <param>
+                    <param_name>p_coverage_type</param_name>
+                    <param_mode>IN</param_mode>
+                    <param_type>VARCHAR2</param_type>
+                    <param_business_meaning>tipo_de_cobertura_solicitada</param_business_meaning>
+                </param>
+                <param>
+                    <param_name>p_requires_inspection</param_name>
+                    <param_mode>IN</param_mode>
+                    <param_type>VARCHAR2</param_type>
+                    <param_business_meaning>indica_si_requiere_inspeccion</param_business_meaning>
+                </param>
+                <param>
+                    <param_name>p_quote_number</param_name>
+                    <param_mode>OUT</param_mode>
+                    <param_type>VARCHAR2</param_type>
+                    <param_business_meaning>numero_generado_de_cotizacion</param_business_meaning>
+                </param>
+                <param>
+                    <param_name>p_estimated_premium</param_name>
+                    <param_mode>OUT</param_mode>
+                    <param_type>NUMBER</param_type>
+                    <param_business_meaning>prima_estimadа</param_business_meaning>
+                </param>
+                <param>
+                    <param_name>p_status</param_name>
+                    <param_mode>OUT</param_mode>
+                    <param_type>VARCHAR2</param_type>
+                    <param_business_meaning>estado_resultante_del_proceso</param_business_meaning>
+                </param>
+            </parameters>
+
+            <conditional_structures>
+                <condition>
+                    <condition_id>COND-001</condition_id>
+                    <condition_type>IF</condition_type>
+                    <condition_text>Si el valor del vehiculo es mayor a 1500000 entonces requiere validacion adicional.</condition_text>
+                    <business_effect>escala_el_caso_a_suscripcion</business_effect>
+                </condition>
+                <condition>
+                    <condition_id>COND-002</condition_id>
+                    <condition_type>IF</condition_type>
+                    <condition_text>Si la cobertura es full y el vehiculo requiere inspeccion entonces el estado queda pendiente.</condition_text>
+                    <business_effect>bloquea_emision_inmediata</business_effect>
+                </condition>
+                <condition>
+                    <condition_id>COND-003</condition_id>
+                    <condition_type>CASE</condition_type>
+                    <condition_text>Evaluar prima segun segmento del cliente y uso del vehiculo.</condition_text>
+                    <business_effect>calculo_de_prima_base</business_effect>
+                </condition>
+            </conditional_structures>
+
+            <form_text_reference><![CDATA[
+El usuario registra una solicitud de cotizacion, valida la cobertura,
+calcula prima y deja el caso pendiente si se requiere inspeccion previa.
+            ]]></form_text_reference>
+
+            <referenced_code_full><![CDATA[
+PROCEDURE CREATE_QUOTE(
+    p_customer_id          IN  VARCHAR2,
+    p_vehicle_value        IN  NUMBER,
+    p_coverage_type        IN  VARCHAR2,
+    p_requires_inspection  IN  VARCHAR2,
+    p_quote_number         OUT VARCHAR2,
+    p_estimated_premium    OUT NUMBER,
+    p_status               OUT VARCHAR2
+) IS
+BEGIN
+    IF p_vehicle_value > 1500000 THEN
+        p_status := 'UNDER_REVIEW';
+    ELSE
+        p_status := 'PRE_APPROVED';
+    END IF;
+
+    IF p_coverage_type = 'FULL' AND p_requires_inspection = 'Y' THEN
+        p_status := 'PENDING_INSPECTION';
+    END IF;
+
+    CASE p_coverage_type
+        WHEN 'FULL' THEN
+            p_estimated_premium := p_vehicle_value * 0.045;
+        WHEN 'BASIC' THEN
+            p_estimated_premium := p_vehicle_value * 0.022;
+        ELSE
+            p_estimated_premium := p_vehicle_value * 0.030;
+    END CASE;
+
+    p_quote_number := 'Q-' || TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS');
+END;
+            ]]></referenced_code_full>
+        </program_unit>
+
+        <program_unit>
+            <unit_id>PU-002</unit_id>
+            <unit_name>PKG_POLICY_ENGINE.ISSUE_POLICY</unit_name>
+            <unit_type>procedure</unit_type>
+            <module>policy_engine</module>
+            <status>active</status>
+            <related_form>POLICY_ISSUE_FORM</related_form>
+            <business_purpose>emitir_poliza_desde_cotizacion</business_purpose>
+
+            <parameters>
+                <param>
+                    <param_name>p_quote_number</param_name>
+                    <param_mode>IN</param_mode>
+                    <param_type>VARCHAR2</param_type>
+                    <param_business_meaning>numero_de_cotizacion_aprobada</param_business_meaning>
+                </param>
+                <param>
+                    <param_name>p_user_id</param_name>
+                    <param_mode>IN</param_mode>
+                    <param_type>VARCHAR2</param_type>
+                    <param_business_meaning>usuario_emisor</param_business_meaning>
+                </param>
+                <param>
+                    <param_name>p_policy_number</param_name>
+                    <param_mode>OUT</param_mode>
+                    <param_type>VARCHAR2</param_type>
+                    <param_business_meaning>numero_generado_de_poliza</param_business_meaning>
+                </param>
+                <param>
+                    <param_name>p_issue_status</param_name>
+                    <param_mode>OUT</param_mode>
+                    <param_type>VARCHAR2</param_type>
+                    <param_business_meaning>estado_de_emision</param_business_meaning>
+                </param>
+            </parameters>
+
+            <conditional_structures>
+                <condition>
+                    <condition_id>COND-004</condition_id>
+                    <condition_type>IF</condition_type>
+                    <condition_text>Si la cotizacion no esta aprobada no se puede emitir la poliza.</condition_text>
+                    <business_effect>impide_emision</business_effect>
+                </condition>
+                <condition>
+                    <condition_id>COND-005</condition_id>
+                    <condition_type>IF</condition_type>
+                    <condition_text>Si falta inspeccion obligatoria el sistema deja la poliza pendiente.</condition_text>
+                    <business_effect>estado_pending_inspection</business_effect>
+                </condition>
+            </conditional_structures>
+
+            <form_text_reference><![CDATA[
+El usuario confirma que la cotizacion fue aprobada, asigna vigencia
+y emite la poliza si todas las condiciones estan completas.
+            ]]></form_text_reference>
+
+            <referenced_code_full><![CDATA[
+PROCEDURE ISSUE_POLICY(
+    p_quote_number   IN  VARCHAR2,
+    p_user_id        IN  VARCHAR2,
+    p_policy_number  OUT VARCHAR2,
+    p_issue_status   OUT VARCHAR2
+) IS
+    v_quote_status VARCHAR2(30);
+    v_inspection_flag VARCHAR2(1);
+BEGIN
+    SELECT quote_status, inspection_required
+      INTO v_quote_status, v_inspection_flag
+      FROM quote_header
+     WHERE quote_number = p_quote_number;
+
+    IF v_quote_status <> 'APPROVED' THEN
+        p_issue_status := 'REJECTED';
+        RETURN;
+    END IF;
+
+    IF v_inspection_flag = 'Y' THEN
+        p_issue_status := 'PENDING_INSPECTION';
+        RETURN;
+    END IF;
+
+    p_policy_number := 'P-' || TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS');
+    p_issue_status := 'ISSUED';
+END;
+            ]]></referenced_code_full>
+        </program_unit>
+
+        <program_unit>
+            <unit_id>PU-003</unit_id>
+            <unit_name>PKG_CLAIM_ENGINE.REGISTER_CLAIM</unit_name>
+            <unit_type>procedure</unit_type>
+            <module>claim_engine</module>
+            <status>active</status>
+            <related_form>CLAIM_ENTRY_FORM</related_form>
+            <business_purpose>registrar_reclamo_de_seguro</business_purpose>
+
+            <parameters>
+                <param>
+                    <param_name>p_policy_number</param_name>
+                    <param_mode>IN</param_mode>
+                    <param_type>VARCHAR2</param_type>
+                    <param_business_meaning>numero_de_poliza</param_business_meaning>
+                </param>
+                <param>
+                    <param_name>p_incident_date</param_name>
+                    <param_mode>IN</param_mode>
+                    <param_type>DATE</param_type>
+                    <param_business_meaning>fecha_del_incidente</param_business_meaning>
+                </param>
+                <param>
+                    <param_name>p_damage_amount</param_name>
+                    <param_mode>IN</param_mode>
+                    <param_type>NUMBER</param_type>
+                    <param_business_meaning>monto_estimado_del_dano</param_business_meaning>
+                </param>
+                <param>
+                    <param_name>p_claim_number</param_name>
+                    <param_mode>OUT</param_mode>
+                    <param_type>VARCHAR2</param_type>
+                    <param_business_meaning>numero_generado_del_reclamo</param_business_meaning>
+                </param>
+                <param>
+                    <param_name>p_claim_status</param_name>
+                    <param_mode>OUT</param_mode>
+                    <param_type>VARCHAR2</param_type>
+                    <param_business_meaning>estado_del_reclamo</param_business_meaning>
+                </param>
+            </parameters>
+
+            <conditional_structures>
+                <condition>
+                    <condition_id>COND-006</condition_id>
+                    <condition_type>IF</condition_type>
+                    <condition_text>Si la poliza no esta vigente el reclamo se rechaza.</condition_text>
+                    <business_effect>rechazo_por_poliza_invalida</business_effect>
+                </condition>
+                <condition>
+                    <condition_id>COND-007</condition_id>
+                    <condition_type>IF</condition_type>
+                    <condition_text>Si el monto del dano supera el limite automatico se asigna ajustador senior.</condition_text>
+                    <business_effect>escalamiento_de_reclamo</business_effect>
+                </condition>
+            </conditional_structures>
+
+            <form_text_reference><![CDATA[
+El usuario registra un siniestro, valida vigencia de poliza,
+estima dano y asigna seguimiento.
+            ]]></form_text_reference>
+
+            <referenced_code_full><![CDATA[
+PROCEDURE REGISTER_CLAIM(
+    p_policy_number  IN  VARCHAR2,
+    p_incident_date  IN  DATE,
+    p_damage_amount  IN  NUMBER,
+    p_claim_number   OUT VARCHAR2,
+    p_claim_status   OUT VARCHAR2
+) IS
+    v_policy_status VARCHAR2(20);
+BEGIN
+    SELECT policy_status
+      INTO v_policy_status
+      FROM policy_header
+     WHERE policy_number = p_policy_number;
+
+    IF v_policy_status <> 'ACTIVE' THEN
+        p_claim_status := 'REJECTED';
+        RETURN;
+    END IF;
+
+    IF p_damage_amount > 300000 THEN
+        p_claim_status := 'SENIOR_REVIEW';
+    ELSE
+        p_claim_status := 'REGISTERED';
+    END IF;
+
+    p_claim_number := 'CL-' || TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS');
+END;
+            ]]></referenced_code_full>
+        </program_unit>
+    </program_units>
+
+    <semantic_rules>
+        <rule>
+            <rule_id>RULE-001</rule_id>
+            <rule_name>create_quote_with_inspection_validation</rule_name>
+            <rule_category>quotation</rule_category>
+            <business_context>
+                Crear una cotizacion de seguro de auto y determinar si el caso
+                puede continuar de inmediato o debe quedar pendiente por inspeccion
+                o revision adicional de riesgo.
+            </business_context>
+            <related_program_unit>PKG_QUOTE_ENGINE.CREATE_QUOTE</related_program_unit>
+            <related_form>QUOTE_ENTRY_FORM</related_form>
+            <related_xml_node>insurance_transaction/coverage_request</related_xml_node>
+            <main_inputs>
+                <input>customer_id</input>
+                <input>vehicle_value</input>
+                <input>coverage_type</input>
+                <input>inspection_required</input>
+            </main_inputs>
+            <main_outputs>
+                <output>quote_number</output>
+                <output>estimated_premium</output>
+                <output>status</output>
+            </main_outputs>
+            <semantic_representation>
+                La regla representa el proceso de generar una cotizacion de seguro,
+                calcular una prima preliminar segun cobertura y dejar el caso en
+                estado pendiente si la inspeccion es obligatoria o si el valor del
+                vehiculo requiere revision de suscripcion.
+            </semantic_representation>
+            <code_text_analysis>
+                El codigo contiene condiciones IF y CASE. La primera estructura
+                clasifica el caso segun valor del vehiculo; la segunda altera el
+                estado si hay inspeccion requerida; la tercera calcula la prima
+                segun tipo de cobertura.
+            </code_text_analysis>
+            <referenced_code_full><![CDATA[
+PROCEDURE CREATE_QUOTE(
+    p_customer_id          IN  VARCHAR2,
+    p_vehicle_value        IN  NUMBER,
+    p_coverage_type        IN  VARCHAR2,
+    p_requires_inspection  IN  VARCHAR2,
+    p_quote_number         OUT VARCHAR2,
+    p_estimated_premium    OUT NUMBER,
+    p_status               OUT VARCHAR2
+) IS
+BEGIN
+    IF p_vehicle_value > 1500000 THEN
+        p_status := 'UNDER_REVIEW';
+    ELSE
+        p_status := 'PRE_APPROVED';
+    END IF;
+
+    IF p_coverage_type = 'FULL' AND p_requires_inspection = 'Y' THEN
+        p_status := 'PENDING_INSPECTION';
+    END IF;
+
+    CASE p_coverage_type
+        WHEN 'FULL' THEN
+            p_estimated_premium := p_vehicle_value * 0.045;
+        WHEN 'BASIC' THEN
+            p_estimated_premium := p_vehicle_value * 0.022;
+        ELSE
+            p_estimated_premium := p_vehicle_value * 0.030;
+    END CASE;
+
+    p_quote_number := 'Q-' || TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS');
+END;
+            ]]></referenced_code_full>
+            <embedding_payload>
+                <embedding_record_id>EMB-RULE-001</embedding_record_id>
+                <embedding_rule_id>RULE-001</embedding_rule_id>
+                <embedding_business_area>quotation</embedding_business_area>
+                <embedding_source_type>program_unit_and_xml</embedding_source_type>
+                <embedding_text><![CDATA[
+rule_id: RULE-001
+rule_name: create_quote_with_inspection_validation
+business_context: crear cotizacion de seguro de auto con validacion de inspeccion y riesgo
+program_unit: PKG_QUOTE_ENGINE.CREATE_QUOTE
+form_name: QUOTE_ENTRY_FORM
+xml_related: insurance_transaction coverage_request inspection
+params_in: p_customer_id, p_vehicle_value, p_coverage_type, p_requires_inspection
+params_out: p_quote_number, p_estimated_premium, p_status
+conditional_structures: IF vehicle_value > 1500000, IF full coverage and requires inspection, CASE by coverage type
+semantic_meaning: genera cotizacion, calcula prima, cambia estado a pending_inspection o under_review
+similarity_tag: cotizacion, prima, inspeccion, emision, cobertura, quotation, quote_creation
+                ]]></embedding_text>
+                <similarity_tag>cotizacion</similarity_tag>
+                <similarity_tag>prima</similarity_tag>
+                <similarity_tag>inspeccion</similarity_tag>
+                <similarity_tag>cobertura</similarity_tag>
+                <similarity_tag>quotation</similarity_tag>
+                <similarity_tag>quote_creation</similarity_tag>
+            </embedding_payload>
+        </rule>
+
+        <rule>
+            <rule_id>RULE-002</rule_id>
+            <rule_name>issue_policy_only_if_quote_is_approved</rule_name>
+            <rule_category>policy_issuance</rule_category>
+            <business_context>
+                Emitir una poliza solo cuando la cotizacion se encuentre aprobada
+                y no existan requisitos pendientes de inspeccion.
+            </business_context>
+            <related_program_unit>PKG_POLICY_ENGINE.ISSUE_POLICY</related_program_unit>
+            <related_form>POLICY_ISSUE_FORM</related_form>
+            <related_xml_node>insurance_transaction/inspection</related_xml_node>
+            <main_inputs>
+                <input>quote_number</input>
+                <input>user_id</input>
+            </main_inputs>
+            <main_outputs>
+                <output>policy_number</output>
+                <output>issue_status</output>
+            </main_outputs>
+            <semantic_representation>
+                La regla representa la conversion de una cotizacion aprobada
+                en una poliza formal. Si la cotizacion no esta aprobada o si la
+                inspeccion es obligatoria, la emision no se completa.
+            </semantic_representation>
+            <code_text_analysis>
+                El codigo consulta el estado de la cotizacion y el indicador de inspeccion.
+                Luego usa condiciones IF para impedir emision si las precondiciones no se cumplen.
+            </code_text_analysis>
+            <referenced_code_full><![CDATA[
+PROCEDURE ISSUE_POLICY(
+    p_quote_number   IN  VARCHAR2,
+    p_user_id        IN  VARCHAR2,
+    p_policy_number  OUT VARCHAR2,
+    p_issue_status   OUT VARCHAR2
+) IS
+    v_quote_status VARCHAR2(30);
+    v_inspection_flag VARCHAR2(1);
+BEGIN
+    SELECT quote_status, inspection_required
+      INTO v_quote_status, v_inspection_flag
+      FROM quote_header
+     WHERE quote_number = p_quote_number;
+
+    IF v_quote_status <> 'APPROVED' THEN
+        p_issue_status := 'REJECTED';
+        RETURN;
+    END IF;
+
+    IF v_inspection_flag = 'Y' THEN
+        p_issue_status := 'PENDING_INSPECTION';
+        RETURN;
+    END IF;
+
+    p_policy_number := 'P-' || TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS');
+    p_issue_status := 'ISSUED';
+END;
+            ]]></referenced_code_full>
+            <embedding_payload>
+                <embedding_record_id>EMB-RULE-002</embedding_record_id>
+                <embedding_rule_id>RULE-002</embedding_rule_id>
+                <embedding_business_area>policy_issuance</embedding_business_area>
+                <embedding_source_type>program_unit_and_form</embedding_source_type>
+                <embedding_text><![CDATA[
+rule_id: RULE-002
+rule_name: issue_policy_only_if_quote_is_approved
+business_context: emitir poliza desde cotizacion aprobada
+program_unit: PKG_POLICY_ENGINE.ISSUE_POLICY
+form_name: POLICY_ISSUE_FORM
+params_in: p_quote_number, p_user_id
+params_out: p_policy_number, p_issue_status
+conditional_structures: IF quote_status <> approved, IF inspection_flag = Y
+semantic_meaning: emision de poliza condicionada a aprobacion previa e inspeccion completada
+similarity_tag: poliza, emision, issue_policy, policy, approved_quote, pending_inspection
+                ]]></embedding_text>
+                <similarity_tag>poliza</similarity_tag>
+                <similarity_tag>emision</similarity_tag>
+                <similarity_tag>issue_policy</similarity_tag>
+                <similarity_tag>policy</similarity_tag>
+                <similarity_tag>approved_quote</similarity_tag>
+                <similarity_tag>pending_inspection</similarity_tag>
+            </embedding_payload>
+        </rule>
+
+        <rule>
+            <rule_id>RULE-003</rule_id>
+            <rule_name>register_claim_only_for_active_policy</rule_name>
+            <rule_category>claims</rule_category>
+            <business_context>
+                Registrar un reclamo solo si la poliza esta activa y marcar
+                revision senior cuando el monto del dano sea alto.
+            </business_context>
+            <related_program_unit>PKG_CLAIM_ENGINE.REGISTER_CLAIM</related_program_unit>
+            <related_form>CLAIM_ENTRY_FORM</related_form>
+            <related_xml_node>claim_request/policy_number</related_xml_node>
+            <main_inputs>
+                <input>policy_number</input>
+                <input>incident_date</input>
+                <input>damage_amount</input>
+            </main_inputs>
+            <main_outputs>
+                <output>claim_number</output>
+                <output>claim_status</output>
+            </main_outputs>
+            <semantic_representation>
+                La regla representa el alta de un reclamo sujeto a vigencia de poliza
+                y a un umbral de dano que define si el caso se revisa de manera regular
+                o por un ajustador senior.
+            </semantic_representation>
+            <code_text_analysis>
+                El procedimiento primero valida estado de poliza y luego clasifica
+                el reclamo segun monto del dano mediante condiciones IF.
+            </code_text_analysis>
+            <referenced_code_full><![CDATA[
+PROCEDURE REGISTER_CLAIM(
+    p_policy_number  IN  VARCHAR2,
+    p_incident_date  IN  DATE,
+    p_damage_amount  IN  NUMBER,
+    p_claim_number   OUT VARCHAR2,
+    p_claim_status   OUT VARCHAR2
+) IS
+    v_policy_status VARCHAR2(20);
+BEGIN
+    SELECT policy_status
+      INTO v_policy_status
+      FROM policy_header
+     WHERE policy_number = p_policy_number;
+
+    IF v_policy_status <> 'ACTIVE' THEN
+        p_claim_status := 'REJECTED';
+        RETURN;
+    END IF;
+
+    IF p_damage_amount > 300000 THEN
+        p_claim_status := 'SENIOR_REVIEW';
+    ELSE
+        p_claim_status := 'REGISTERED';
+    END IF;
+
+    p_claim_number := 'CL-' || TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS');
+END;
+            ]]></referenced_code_full>
+            <embedding_payload>
+                <embedding_record_id>EMB-RULE-003</embedding_record_id>
+                <embedding_rule_id>RULE-003</embedding_rule_id>
+                <embedding_business_area>claims</embedding_business_area>
+                <embedding_source_type>program_unit_and_code</embedding_source_type>
+                <embedding_text><![CDATA[
+rule_id: RULE-003
+rule_name: register_claim_only_for_active_policy
+business_context: registrar reclamo para poliza activa y clasificar por monto de dano
+program_unit: PKG_CLAIM_ENGINE.REGISTER_CLAIM
+form_name: CLAIM_ENTRY_FORM
+params_in: p_policy_number, p_incident_date, p_damage_amount
+params_out: p_claim_number, p_claim_status
+conditional_structures: IF policy_status <> ACTIVE, IF damage_amount > 300000
+semantic_meaning: alta de reclamo condicionada a poliza vigente y monto de dano
+similarity_tag: reclamo, claim, poliza_activa, dano, ajustador, senior_review
+                ]]></embedding_text>
+                <similarity_tag>reclamo</similarity_tag>
+                <similarity_tag>claim</similarity_tag>
+                <similarity_tag>poliza_activa</similarity_tag>
+                <similarity_tag>dano</similarity_tag>
+                <similarity_tag>ajustador</similarity_tag>
+                <similarity_tag>senior_review</similarity_tag>
+            </embedding_payload>
+        </rule>
+    </semantic_rules>
+
+    <embedding_bd_projection>
+        <record>
+            <id_regla>RULE-001</id_regla>
+            <tipo_documento>quotation</tipo_documento>
+            <program_unit_name>PKG_QUOTE_ENGINE.CREATE_QUOTE</program_unit_name>
+            <form_name>QUOTE_ENTRY_FORM</form_name>
+            <business_context>crear cotizacion de auto y validar inspeccion</business_context>
+            <semantic_summary>genera cotizacion, calcula prima, deja pendiente si requiere inspeccion</semantic_summary>
+            <referenced_code_full><![CDATA[
+PROCEDURE CREATE_QUOTE(
+    p_customer_id          IN  VARCHAR2,
+    p_vehicle_value        IN  NUMBER,
+    p_coverage_type        IN  VARCHAR2,
+    p_requires_inspection  IN  VARCHAR2,
+    p_quote_number         OUT VARCHAR2,
+    p_estimated_premium    OUT NUMBER,
+    p_status               OUT VARCHAR2
+) IS
+BEGIN
+    IF p_vehicle_value > 1500000 THEN
+        p_status := 'UNDER_REVIEW';
+    ELSE
+        p_status := 'PRE_APPROVED';
+    END IF;
+
+    IF p_coverage_type = 'FULL' AND p_requires_inspection = 'Y' THEN
+        p_status := 'PENDING_INSPECTION';
+    END IF;
+
+    CASE p_coverage_type
+        WHEN 'FULL' THEN
+            p_estimated_premium := p_vehicle_value * 0.045;
+        WHEN 'BASIC' THEN
+            p_estimated_premium := p_vehicle_value * 0.022;
+        ELSE
+            p_estimated_premium := p_vehicle_value * 0.030;
+    END CASE;
+
+    p_quote_number := 'Q-' || TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS');
+END;
+            ]]></referenced_code_full>
+            <similarity_tag>cotizacion</similarity_tag>
+            <similarity_tag>prima</similarity_tag>
+            <similarity_tag>inspeccion</similarity_tag>
+        </record>
+
+        <record>
+            <id_regla>RULE-002</id_regla>
+            <tipo_documento>policy</tipo_documento>
+            <program_unit_name>PKG_POLICY_ENGINE.ISSUE_POLICY</program_unit_name>
+            <form_name>POLICY_ISSUE_FORM</form_name>
+            <business_context>emitir poliza desde cotizacion aprobada</business_context>
+            <semantic_summary>emite poliza solo cuando la cotizacion fue aprobada y no hay pendientes</semantic_summary>
+            <referenced_code_full><![CDATA[
+PROCEDURE ISSUE_POLICY(
+    p_quote_number   IN  VARCHAR2,
+    p_user_id        IN  VARCHAR2,
+    p_policy_number  OUT VARCHAR2,
+    p_issue_status   OUT VARCHAR2
+) IS
+    v_quote_status VARCHAR2(30);
+    v_inspection_flag VARCHAR2(1);
+BEGIN
+    SELECT quote_status, inspection_required
+      INTO v_quote_status, v_inspection_flag
+      FROM quote_header
+     WHERE quote_number = p_quote_number;
+
+    IF v_quote_status <> 'APPROVED' THEN
+        p_issue_status := 'REJECTED';
+        RETURN;
+    END IF;
+
+    IF v_inspection_flag = 'Y' THEN
+        p_issue_status := 'PENDING_INSPECTION';
+        RETURN;
+    END IF;
+
+    p_policy_number := 'P-' || TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS');
+    p_issue_status := 'ISSUED';
+END;
+            ]]></referenced_code_full>
+            <similarity_tag>poliza</similarity_tag>
+            <similarity_tag>emision</similarity_tag>
+            <similarity_tag>approved_quote</similarity_tag>
+        </record>
+
+        <record>
+            <id_regla>RULE-003</id_regla>
+            <tipo_documento>claim</tipo_documento>
+            <program_unit_name>PKG_CLAIM_ENGINE.REGISTER_CLAIM</program_unit_name>
+            <form_name>CLAIM_ENTRY_FORM</form_name>
+            <business_context>registrar reclamo para poliza vigente</business_context>
+            <semantic_summary>crea reclamo, valida vigencia y clasifica revision por monto</semantic_summary>
+            <referenced_code_full><![CDATA[
+PROCEDURE REGISTER_CLAIM(
+    p_policy_number  IN  VARCHAR2,
+    p_incident_date  IN  DATE,
+    p_damage_amount  IN  NUMBER,
+    p_claim_number   OUT VARCHAR2,
+    p_claim_status   OUT VARCHAR2
+) IS
+    v_policy_status VARCHAR2(20);
+BEGIN
+    SELECT policy_status
+      INTO v_policy_status
+      FROM policy_header
+     WHERE policy_number = p_policy_number;
+
+    IF v_policy_status <> 'ACTIVE' THEN
+        p_claim_status := 'REJECTED';
+        RETURN;
+    END IF;
+
+    IF p_damage_amount > 300000 THEN
+        p_claim_status := 'SENIOR_REVIEW';
+    ELSE
+        p_claim_status := 'REGISTERED';
+    END IF;
+
+    p_claim_number := 'CL-' || TO_CHAR(SYSDATE, 'YYYYMMDDHH24MISS');
+END;
+            ]]></referenced_code_full>
+            <similarity_tag>reclamo</similarity_tag>
+            <similarity_tag>poliza_activa</similarity_tag>
+            <similarity_tag>senior_review</similarity_tag>
+        </record>
+    </embedding_bd_projection>
+</insurance_semantic_document>

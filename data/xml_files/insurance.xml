@@ -1,0 +1,22 @@
+<insurance_document>
+
+    <document_type>quotation</document_type>
+
+    <customer>
+        <name>Juan Perez</name>
+        <id>000000</id>
+    </customer>
+
+    <vehicle>
+        <brand>Toyota</brand>
+        <model>Corolla</model>
+        <year>2022</year>
+    </vehicle>
+
+    <policy>
+        <coverage>Full Coverage</coverage>
+        <premium>500</premium>
+        <currency>USD</currency>
+    </policy>
+
+</insurance_document>
